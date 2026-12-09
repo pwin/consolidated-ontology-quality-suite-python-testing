@@ -596,7 +596,7 @@ The tests pin 32 of the registry's 79 checks as evidence. The other 47 still run
 | `REA-012` | Ontology exceeds the OWL2 RL profile | Info | reasoning |
 | `REA-020` | Ontology found inconsistent by an external DL reasoner | Violation | reasoning |
 | `REA-021` | Class found unsatisfiable by an external DL reasoner | Violation | reasoning |
-| `REA-022` | External DL reasoner unavailable -- only owlrl-based checks ran | Info | reasoning |
+| `REA-022` | External DL reasoner unavailable -- only the OWL2-RL closure checks ran | Info | reasoning |
 | `STR-001` | Undefined class used as rdf:type | Violation | structural |
 | `STR-002` | Undefined property used | Violation | structural |
 | `STR-003` | Property missing both domain and range | Warning | structural |
