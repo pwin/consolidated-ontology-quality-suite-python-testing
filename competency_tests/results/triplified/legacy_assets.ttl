@@ -36,5 +36,5 @@
 	rdf:type :Reading .
 <https://example.org/water/data/asset-A2> :atSite <https://example.org/water/data/site-S2> ;
 	gist:isCategorizedBy vocab:Resevoir ;
-	gist:numericValue "88"^^xsd:decimal ;
+	gist:numericValue "88.0"^^xsd:decimal ;
 	rdf:type :Reading .
