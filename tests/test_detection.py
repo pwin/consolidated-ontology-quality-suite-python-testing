@@ -193,7 +193,7 @@ def test_datatype_errors_are_found_whatever_the_reasoner(reasoner):
 
 
 def test_ill_formed_literals_defeat_the_external_reasoner():
-    """06's seeded literals stop the DL reasoner before HermiT is reached.
+    """06's seeded literals stop the external DL reasoner before HermiT is reached.
 
     `int("twelve")` raises inside owlready2's RDF/XML parser, so the suite
     reports REA-022 ("external DL reasoner could not be run") with the parse
@@ -205,11 +205,16 @@ def test_ill_formed_literals_defeat_the_external_reasoner():
     Pinned because it is the kind of interaction that otherwise gets
     rediscovered as a mystery: a check reporting its own unavailability looks
     like a broken environment until you notice which fixture provokes it.
+
+    Since the suite's 0.35.0, `--reasoner auto` is SemOps System's own OWL 2
+    reasoning, and the external reasoner is asked for by name, so this runs
+    `--reasoner hermit`. The next test pins what `auto` does with the same
+    literals.
     """
     if detect.REASONER in ("owlrl-only", "none"):
         pytest.skip("the external reasoner is not attempted, so it cannot report on itself")
 
-    rows = detect.run_fixture("06-datatype-conformance", engine="both", reasoner="auto")
+    rows = detect.run_fixture("06-datatype-conformance", engine="both", reasoner="hermit")
     unavailable = [r for r in rows if r.check_id == "REA-022"]
     assert unavailable, "expected REA-022 -- the ill-formed literals should stop owlready2"
     assert "could not be run" in unavailable[0].message
@@ -217,8 +222,27 @@ def test_ill_formed_literals_defeat_the_external_reasoner():
     # The same installation reasons successfully over a fixture whose literals
     # are well formed, which is what makes this the fixture's fault rather than
     # the machine's.
-    healthy = detect.ids_of(detect.run_fixture("13-unsatisfiable-class", engine="both", reasoner="auto"))
+    healthy = detect.ids_of(detect.run_fixture("13-unsatisfiable-class", engine="both", reasoner="hermit"))
     assert "REA-020" in healthy, "the reasoner must work elsewhere for this test to mean anything"
+
+
+def test_ill_formed_literals_are_an_inconsistency_to_semops_reasoning():
+    """What `--reasoner auto` does with 06's seeded literals since the suite's 0.35.0.
+
+    `auto` is SemOps System's own OWL 2 reasoning, which reads the ontology as
+    RDF and never reaches owlready2's parser. It reports `"twelve"^^xsd:integer`
+    as what OWL 2's semantics make it: an ill-typed literal, so an inconsistent
+    ontology (REA-020), with the literal in the message. Nothing reports that a
+    reasoner could not be run.
+    """
+    if detect.REASONER in ("owlrl-only", "none"):
+        pytest.skip("no OWL 2 reasoner beyond the RL closure is asked for")
+
+    rows = detect.run_fixture("06-datatype-conformance", engine="both", reasoner="auto")
+    inconsistent = [r for r in rows if r.check_id == "REA-020"]
+    assert inconsistent, "expected REA-020 -- an ill-typed literal makes the ontology inconsistent"
+    assert "ill-typed" in inconsistent[0].message
+    assert not [r for r in rows if r.check_id == "REA-022" and "could not be run" in r.message]
 
 #: rdflib and pyoxigraph both render a blank node as a long run of hex. Matching
 #: the run itself rather than a prefix keeps this independent of which engine
