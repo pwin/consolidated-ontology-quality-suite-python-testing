@@ -399,7 +399,7 @@ wheels = [
 
 [[package]]
 name = "ontology-quality-suite"
-version = "0.35.0"
+version = "0.35.1"
 source = { editable = "../consolidated_ontology_suite_python" }
 dependencies = [
     { name = "matplotlib" },
